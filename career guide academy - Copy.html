@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Guide Academy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    .typing-dot {
+      animation: typingDot 1.4s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-4px); }
+    }
+    .message-enter {
+      animation: messageSlide 0.3s ease-out;
+    }
+    @keyframes messageSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sidebar-item:hover .delete-btn { opacity: 1; }
+    /* Light Theme Overrides */
+    .light {
+      --tw-bg-opacity: 1;
+      background-color: rgb(248 250 252 / var(--tw-bg-opacity)); /* slate-50 */
+      color: rgb(15 23 42 / var(--tw-text-opacity)); /* slate-900 */
+    }
+    .light .bg-slate-950 { background-color: #f8fafc; }
+    .light .bg-slate-900 { background-color: #ffffff; }
+    .light .bg-slate-800 { background-color: #f1f5f9; }
+    .light .text-white { color: #0f172a; }
+    .light .text-slate-400 { color: #475569; }
+    .light .border-slate-800 { border-color: #e2e8f0; }
+    .light .bg-gradient-to-br.from-indigo-500.to-purple-600 { background: linear-gradient(to bottom right, #60a5fa, #a78bfa); }
+    /* Welcome Screen Animation */
+    #welcomeScreen {
+      animation: fadeIn 0.5s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-white">
+
+<!-- ====== WELCOME SCREEN (Shows on Load) ====== -->
+<div id="welcomeScreen" class="flex flex-col items-center justify-center h-screen bg-slate-950">
+  <div class="text-center">
+    <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+      <i class="fas fa-robot text-2xl"></i>
+    </div>
+    <h1 class="text-2xl font-bold mb-2">Welcome to Career Guide Academy</h1>
+    <p class="text-slate-400 mb-6">Main hoon Danish ka AI Assistant. Aap mujhse career, education, skills ke baare mein kuch bhi pooch sakte hain.</p>
+    
+    <!-- Suggestion Cards (Like in Image) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto mb-8">
+      <button onclick="sendSuggestion('Python seekhna hai')" class="p-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left transition-colors flex items-center gap-3">
+        <i class="fas fa-code text-indigo-400 text-xl"></i>
+        <p class="text-sm">Python seekhna hai<br><span class="text-xs text-slate-400">Resources & roadmap</span></p>
+      </button>
+      <button onclick="sendSuggestion('Career options')" class="p-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left transition-colors flex items-center gap-3">
+        <i class="fas fa-briefcase text-purple-400 text-xl"></i>
+        <p class="text-sm">Career options<br><span class="text-xs text-slate-400">Skills ke according</span></p>
+      </button>
+      <button onclick="sendSuggestion('Interview tips')" class="p-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left transition-colors flex items-center gap-3">
+        <i class="fas fa-microphone text-green-400 text-xl"></i>
+        <p class="text-sm">Interview tips<br><span class="text-xs text-slate-400">Preparation guide</span></p>
+      </button>
+      <button onclick="sendSuggestion('Higher studies')" class="p-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left transition-colors flex items-center gap-3">
+        <i class="fas fa-university text-yellow-400 text-xl"></i>
+        <p class="text-sm">Higher studies<br><span class="text-xs text-slate-400">Courses & universities</span></p>
+      </button>
+    </div>
+    
+    <!-- Get Started Button -->
+    <button onclick="startChat()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 px-6 py-3 rounded-xl font-medium transition-all">
+      Get Started
+    </button>
+  </div>
+</div>
+
+<!-- ====== MAIN APP (Hidden Initially) ====== -->
+<div id="mainApp" class="hidden flex h-screen">
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="hidden md:flex flex-col w-72 bg-slate-900 border-r border-slate-800">
+    <!-- Logo -->
+    <div class="p-4 border-b border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+          <i class="fas fa-graduation-cap text-lg"></i> <!-- Career theme icon -->
+        </div>
+        <div>
+          <h1 class="font-bold text-lg">Career Guide Academy</h1>
+          <p class="text-xs text-slate-400">Developed by Danish</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Chat Button -->
+    <div class="p-3">
+      <button onclick="newChat()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 p-3 rounded-xl font-medium transition-all flex items-center justify-center gap-2">
+        <i class="fas fa-plus"></i> New Chat
+      </button>
+    </div>
+
+    <!-- Chat History -->
+    <div class="flex-1 overflow-y-auto p-3">
+      <p class="text-xs text-slate-500 uppercase tracking-wider mb-2 px-2">Recent Chats</p>
+      <div id="chatHistory" class="space-y-1">
+        <!-- Chat items will be added here -->
+      </div>
+    </div>
+
+    <!-- User Section with Settings -->
+    <div class="p-3 border-t border-slate-800">
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-800 cursor-pointer transition-colors">
+        <div class="w-9 h-9 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center">
+          <i class="fas fa-user text-sm"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-medium">User</p>
+          <p class="text-xs text-slate-400">Free Plan</p>
+        </div>
+        <button onclick="openSettings()" class="fas fa-cog text-slate-400 hover:text-white"></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <div class="flex flex-col flex-1">
+
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-900/50 backdrop-blur">
+      <button onclick="toggleSidebar()" class="md:hidden p-2 hover:bg-slate-800 rounded-lg">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <div class="flex items-center gap-2 relative">
+        <button onclick="toggleTheme()" class="p-2 hover:bg-slate-800 rounded-lg transition-colors" title="Toggle Theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <button onclick="toggleMenu()" class="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+          <i class="fas fa-ellipsis-v"></i>
+        </button>
+        <!-- Menu Dropdown -->
+        <div id="menuDropdown" class="hidden absolute right-0 top-full mt-2 w-48 bg-slate-800 border border-slate-700 rounded-xl shadow-xl z-50">
+          <div class="p-2">
+            <button onclick="openLoginModal()" class="w-full flex items-center gap-3 p-2 hover:bg-slate-700 rounded-lg transition-colors">
+              <i class="fas fa-sign-in-alt text-sm"></i>
+              <p class="text-sm">Login</p>
+            </button>
+            <button onclick="openSignupModal()" class="w-full flex items-center gap-3 p-2 hover:bg-slate-700 rounded-lg transition-colors">
+              <i class="fas fa-user-plus text-sm"></i>
+              <p class="text-sm">Signup</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Chat Messages -->
+    <main id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- Initial empty or load messages -->
+    </main>
+
+    <!-- Input Area -->
+    <div class="p-4 border-t border-slate-800 bg-slate-900/50 backdrop-blur">
+      <div class="max-w-4xl mx-auto">
+        <div class="flex items-end gap-2 bg-slate-800 rounded-2xl p-2">
+          <!-- Image Upload -->
+          <button onclick="document.getElementById('imageUpload').click()" class="p-2 hover:bg-slate-700 rounded-xl transition-colors text-slate-400 hover:text-white" title="Upload Image">
+            <i class="fas fa-paperclip"></i>
+          </button>
+          <input type="file" id="imageUpload" accept="image/*" onchange="handleImageUpload(event)" style="display:none;">
+
+          <!-- Voice Input -->
+          <button id="micBtn" onclick="toggleVoiceInput()" class="p-2 hover:bg-slate-700 rounded-xl transition-colors text-slate-400 hover:text-white" title="Voice Input">
+            <i class="fas fa-microphone" id="micIcon"></i>
+          </button>
+
+          <!-- Camera -->
+          <button onclick="openCamera()" class="p-2 hover:bg-slate-700 rounded-xl transition-colors text-slate-400 hover:text-white" title="Take Photo">
+            <i class="fas fa-camera"></i>
+          </button>
+
+          <!-- Text Input -->
+          <textarea 
+            id="messageInput"
+            placeholder="Ask your career question..." 
+            rows="1"
+            class="flex-1 bg-transparent outline-none px-2 py-2 text-sm resize-none max-h-32"
+            onkeydown="handleKeyDown(event)"
+            oninput="autoResize(this)"
+          ></textarea>
+
+          <!-- Send Button -->
+          <button onclick="sendMessage()" id="sendBtn" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 p-3 rounded-xl transition-all">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+        <p class="text-xs text-slate-500 text-center mt-2">Powered by OpenRouter. Verify responses.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ====== SETTINGS MODAL ====== -->
+<div class="modal hidden" id="settingsModal">
+  <div class="modal-content bg-slate-800 p-6 rounded-2xl max-w-md w-full mx-4">
+    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+      <i class="fas fa-cog"></i> Settings
+    </h2>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">OpenRouter API Key</label>
+        <input type="password" id="apiKey" class="w-full bg-slate-700 p-2 rounded-lg outline-none" placeholder="sk-or-...">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">AI Model</label>
+        <select id="modelSelect" class="w-full bg-slate-700 p-2 rounded-lg outline-none">
+          <option value="openai/gpt-4o-mini">gpt-4o-mini (Fast & Smart)</option>
+          <option value="openai/gpt-4o">gpt-4o (High Quality)</option>
+          <option value="openai/gpt-3.5-turbo">gpt-3.5-turbo (Fast & Efficient)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">System Prompt</label>
+        <textarea id="systemPrompt" rows="4" class="w-full bg-slate-700 p-2 rounded-lg outline-none">You are the AI assistant of Career Guide Academy developed by Danish.</textarea>
+      </div>
+      <div class="flex gap-3 justify-end">
+        <button onclick="closeSettings()" class="px-4 py-2 bg-slate-700 rounded-lg">Cancel</button>
+        <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-500">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== CAMERA MODAL ====== -->
+<div class="modal hidden" id="cameraModal">
+  <div class="modal-content bg-slate-800 p-6 rounded-2xl max-w-md w-full mx-4 text-center">
+    <video id="video" autoplay playsinline class="w-full rounded-lg"></video>
+    <div class="mt-4 flex gap-3 justify-center">
+      <button onclick="captureImage()" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-500">Capture</button>
+      <button onclick="closeCamera()" class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-500">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== LOGIN MODAL ====== -->
+<div class="modal hidden" id="loginModal">
+  <div class="modal-content bg-slate-800 p-6 rounded-2xl max-w-md w-full mx-4">
+    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+      <i class="fas fa-sign-in-alt"></i> Login
+    </h2>
+    <form onsubmit="handleLogin(event)">
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Username</label>
+          <input type="text" id="loginUsername" class="w-full bg-slate-700 p-2 rounded-lg outline-none" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Password</label>
+          <input type="password" id="loginPassword" class="w-full bg-slate-700 p-2 rounded-lg outline-none" required>
+        </div>
+        <div class="flex gap-3 justify-end">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 bg-slate-700 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-500">Login</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====== SIGNUP MODAL ====== -->
+<div class="modal hidden" id="signupModal">
+  <div class="modal-content bg-slate-800 p-6 rounded-2xl max-w-md w-full mx-4">
+    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+      <i class="fas fa-user-plus"></i> Signup
+    </h2>
+    <form onsubmit="handleSignup(event)">
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Username</label>
+          <input type="text" id="signupUsername" class="w-full bg-slate-700 p-2 rounded-lg outline-none" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Email</label>
+          <input type="email" id="signupEmail" class="w-full bg-slate-700 p-2 rounded-lg outline-none" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Password</label>
+          <input type="password" id="signupPassword" class="w-full bg-slate-700 p-2 rounded-lg outline-none" required>
+        </div>
+        <div class="flex gap-3 justify-end">
+          <button type="button" onclick="closeSignupModal()" class="px-4 py-2 bg-slate-700 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-500">Signup</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// ====== CORE VARIABLES ====== 
+let settings = JSON.parse(localStorage.getItem("cgaSettings")) || {
+  apiKey: "",
+  model: "openai/gpt-4o-mini",
+  systemPrompt: `You are the AI assistant of Career Guide Academy developed by Danish.`
+};
+
+let messages = JSON.parse(localStorage.getItem("chatHistory")) || [];
+let recognition = null;
+let isRecording = false;
+let cameraStream = null;
+let currentChatId = 1;
+let chats = {};
+
+// ====== INIT ====== 
+document.addEventListener('DOMContentLoaded', () => {
+  renderChat();
+  loadChatHistory();
+  setupVoiceRecognition();
+  // Show welcome screen on load
+  document.getElementById('welcomeScreen').classList.remove('hidden');
+  document.getElementById('mainApp').classList.add('hidden');
+});
+
+// ====== NEW: START CHAT FUNCTION ====== 
+function startChat() {
+  document.getElementById('welcomeScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  // Optional: Load initial chat messages or suggestions
+}
+
+// ====== MENU & AUTH FUNCTIONS ====== 
+function toggleMenu() {
+  document.getElementById('menuDropdown').classList.toggle('hidden');
+}
+
+// Close menu on outside click
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[onclick="toggleMenu()"]')) {
+    document.getElementById('menuDropdown').classList.add('hidden');
+  }
+});
+
+function openLoginModal() {
+  document.getElementById('loginModal').classList.remove('hidden');
+  toggleMenu(); // Close menu
+}
+
+function closeLoginModal() {
+  document.getElementById('loginModal').classList.add('hidden');
+}
+
+function handleLogin(event) {
+  event.preventDefault();
+  // Dummy login logic (replace with real auth)
+  const username = document.getElementById('loginUsername').value;
+  alert(`Logged in as ${username}!`);
+  closeLoginModal();
+}
+
+function openSignupModal() {
+  document.getElementById('signupModal').classList.remove('hidden');
+  toggleMenu(); // Close menu
+}
+
+function closeSignupModal() {
+  document.getElementById('signupModal').classList.add('hidden');
+}
+
+function handleSignup(event) {
+  event.preventDefault();
+  // Dummy signup logic (replace with real auth)
+  const username = document.getElementById('signupUsername').value;
+  alert(`Signed up as ${username}! Welcome!`);
+  closeSignupModal();
+}
+
+// ====== UI FUNCTIONS ====== 
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  sidebar.classList.toggle('hidden');
+  sidebar.classList.toggle('fixed');
+  sidebar.classList.toggle('inset-0');
+  sidebar.classList.toggle('z-50');
+  sidebar.classList.toggle('w-full');
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
+}
+
+// Load theme
+if (localStorage.getItem("theme") === "light") document.body.classList.add("light");
+
+// ====== CHAT FUNCTIONS ====== 
+function newChat() {
+  currentChatId++;
+  messages = [];
+  localStorage.removeItem("chatHistory");
+  renderChat();
+  addChatToHistory(currentChatId, 'New Career Chat');
+}
+
+function loadChatHistory() {
+  // Add initial chat
+  addChatToHistory(1, 'Welcome Chat');
+}
+
+function addChatToHistory(id, title) {
+  const history = document.getElementById('chatHistory');
+  const chatItem = document.createElement('div');
+  chatItem.className = 'sidebar-item group p-2 rounded-xl hover:bg-slate-800 cursor-pointer transition-colors flex items-center gap-2';
+  chatItem.innerHTML = `
+    <i class="fas fa-message text-slate-400 text-sm"></i>
+    <span class="flex-1 text-sm truncate">${title}</span>
+    <button class="delete-btn opacity-0 p-1 hover:bg-slate-700 rounded transition-all">
+      <i class="fas fa-trash text-xs text-slate-400 hover:text-red-400"></i>
+    </button>
+  `;
+  history.insertBefore(chatItem, history.firstChild);
+}
+
+function autoResize(textarea) {
+  textarea.style.height = 'auto';
+  textarea.style.height = Math.min(textarea.scrollHeight, 128) + 'px';
+}
+
+function handleKeyDown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function sendSuggestion(text) {
+  document.getElementById('messageInput').value = text;
+  sendMessage();
+}
+
+// ====== SEND MESSAGE WITH OPENROUTER API ====== 
+async function sendMessage() {
+  const input = document.getElementById('messageInput');
+  const text = input.value.trim();
+  if (!text && !messages[messages.length-1]?.image) return;
+
+  addMessage(text, 'user');
+  input.value = '';
+  autoResize(input);
+
+  // Clear welcome if present (though it's hidden now)
+  const welcome = document.querySelector('.text-center');
+  if (welcome) welcome.remove();
+
+  showTyping();
+
+  if (!settings.apiKey) {
+    hideTyping();
+    addMessage("Please add your OpenRouter API Key in Settings first.", 'bot');
+    openSettings();
+    return;
+  }
+
+  try {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + settings.apiKey
+      },
+      body: JSON.stringify({
+        model: settings.model, // e.g., "openai/gpt-4o-mini"
+        messages: [
+          { role: "system", content: settings.systemPrompt },
+          ...messages
+        ]
+      })
+    });
+
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const reply = data.choices[0].message.content;
+    hideTyping();
+    addMessage(reply, 'bot');
+  } catch (error) {
+    hideTyping();
+    addMessage("Error: " + error.message, 'bot');
+  }
+}
+
+function addMessage(text, sender) {
+  const container = document.getElementById('chatMessages');
+  const messageDiv = document.createElement('div');
+  messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : ''} message-enter`;
+  
+  if (sender === 'bot') {
+    messageDiv.innerHTML = `
+      <div class="flex gap-3 max-w-3xl">
+        <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+          <i class="fas fa-robot text-sm"></i>
+        </div>
+        <div class="bg-slate-800 p-4 rounded-2xl rounded-tl-sm">
+          <p class="text-sm leading-relaxed">${text}</p>
+        </div>
+      </div>
+    `;
+  } else {
+    messageDiv.innerHTML = `
+      <div class="max-w-3xl">
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 rounded-2xl rounded-tr-sm">
+          <p class="text-sm leading-relaxed">${text}</p>
+        </div>
+      </div>
+    `;
+  }
+  
+  container.appendChild(messageDiv);
+  container.scrollTop = container.scrollHeight;
+  messages.push({ role: sender === 'user' ? 'user' : 'assistant', content: text });
+  localStorage.setItem("chatHistory", JSON.stringify(messages));
+}
+
+function showTyping() {
+  const container = document.getElementById('chatMessages');
+  const typingDiv = document.createElement('div');
+  typingDiv.id = 'typingIndicator';
+  typingDiv.className = 'flex gap-3 message-enter';
+  typingDiv.innerHTML = `
+    <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+      <i class="fas fa-robot text-sm"></i>
+    </div>
+    <div class="bg-slate-800 p-4 rounded-2xl rounded-tl-sm">
+      <div class="flex gap-1">
+        <div class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></div>
+        <div class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></div>
+        <div class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></div>
+      </div>
+    </div>
+  `;
+  container.appendChild(typingDiv);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() {
+  const typing = document.getElementById('typingIndicator');
+  if (typing) typing.remove();
+}
+
+// ====== SETTINGS & OTHER FEATURES ====== 
+function openSettings() {
+  document.getElementById('settingsModal').classList.remove('hidden');
+  document.getElementById('apiKey').value = settings.apiKey;
+  document.getElementById('modelSelect').value = settings.model;
+  document.getElementById('systemPrompt').value = settings.systemPrompt;
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.add('hidden');
+}
+
+function saveSettings() {
+  settings.apiKey = document.getElementById('apiKey').value.trim();
+  settings.model = document.getElementById('modelSelect').value;
+  settings.systemPrompt = document.getElementById('systemPrompt').value;
+  localStorage.setItem("cgaSettings", JSON.stringify(settings));
+  closeSettings();
+}
+
+// ====== VOICE, IMAGE, CAMERA ====== 
+function setupVoiceRecognition() {
+  if ('webkitSpeechRecognition' in window) {
+    recognition = new webkitSpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-IN';
+
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results).map(result => result[0].transcript).join('');
+      document.getElementById('messageInput').value = transcript;
+      autoResize(document.getElementById('messageInput'));
+    };
+
+    recognition.onend = () => {
+      isRecording = false;
+      document.getElementById('micIcon').classList.remove('text-red-500');
+    };
+  }
+}
+
+function toggleVoiceInput() {
+  if (!recognition) return;
+  
+  if (isRecording) {
+    recognition.stop();
+  } else {
+    recognition.start();
+    isRecording = true;
+    document.getElementById('micIcon').classList.add('text-red-500');
+  }
+}
+
+function handleImageUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    addMessage("📎 Image uploaded (describe for career advice)", 'user');
+    // Image data can be sent to API if needed (OpenRouter supports vision models)
+  };
+  reader.readAsDataURL(file);
+}
+
+function openCamera() {
+  document.getElementById('cameraModal').classList.remove('hidden');
+  startCamera();
+}
+
+async function startCamera() {
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    document.getElementById('video').srcObject = cameraStream;
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function closeCamera() {
+  if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+  document.getElementById('cameraModal').classList.add('hidden');
+}
+
+function captureImage() {
+  const video = document.getElementById('video');
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const imgUrl = canvas.toDataURL('image/png');
+  addMessage("📸 Photo captured (ask career question about it)", 'user');
+  closeCamera();
+}
+
+// Render initial chat
+function renderChat() {
+  document.getElementById('chatMessages').innerHTML = ''; // Clear and re-render if needed
+  messages.forEach(msg => addMessage(msg.content, msg.role === 'user' ? 'user' : 'bot'));
+}
+
+</script>
+
+</body>
+</html>
